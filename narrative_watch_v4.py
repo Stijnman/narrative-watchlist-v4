@@ -13,6 +13,7 @@ import os
 import smtplib
 import sys
 import time
+import tempfile
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from email.mime.text import MIMEText
@@ -300,14 +301,28 @@ def print_report(rows: List[Row], lang: str, news: bool) -> str:
 
 
 def export_csv(rows: List[Row], path: Optional[Path] = None) -> Path:
-    out_dir = Path("exports")
-    out_dir.mkdir(exist_ok=True)
-    path = path or out_dir / f"narrative_watch_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
-    with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(asdict(rows[0]).keys()) if rows else ["ticker"])
-        w.writeheader()
-        for r in rows:
-            w.writerow(asdict(r))
+    """Publish a complete CSV without truncating an existing file on failure."""
+    if path is None:
+        out_dir = Path("exports")
+        out_dir.mkdir(exist_ok=True)
+        path = out_dir / f"narrative_watch_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", newline="", encoding="utf-8",
+                                         dir=path.parent, prefix=".export-", delete=False) as f:
+            temporary_path = f.name
+            w = csv.DictWriter(f, fieldnames=list(asdict(rows[0]).keys()) if rows else ["ticker"])
+            w.writeheader()
+            for r in rows:
+                w.writerow(asdict(r))
+            f.flush()
+            os.fsync(f.fileno())
+        # Same-directory replacement is atomic and does not follow a target-file symlink.
+        os.replace(temporary_path, path)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            os.unlink(temporary_path)
     return path
 
 
