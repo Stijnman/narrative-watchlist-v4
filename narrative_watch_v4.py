@@ -49,7 +49,7 @@ THEME = "Efficient AI architectures + inference boom"
 # Color buckets for current narrative positioning
 WATCHLIST: Dict[str, Dict[str, str]] = {
     "NVDA": {"tier": "green", "note_en": "Resilient across most inference/training scenarios", "note_nl": "Veerkrachtig in de meeste scenario's"},
-    "TSM": {"tier": "green", "note_en": "Manufacturing backbone for almost every chip designer", "note_nl": "Productiebasis voor bijna alle chipontwerpers"},
+    "TSM": {"tier": "green", "note_en": "Manufacturing backbone for almost every chip designer", "note_nl": "Productiebasis voor vrijwel iedere chipontwerper"},
     "CBRS": {"tier": "green", "note_en": "Specialized inference pure-play; size small (post-IPO vol)", "note_nl": "Gespecialiseerde inference; kleine positie (post-IPO)"},
     "CRDO": {"tier": "yellow", "note_en": "Connectivity / data-center fabric beneficiary", "note_nl": "Connectiviteit / datacenter-begunstigde"},
     "MU": {"tier": "yellow", "note_en": "Memory cycle + AI HBM demand sensitivity", "note_nl": "Geheugencyclus + AI HBM-vraag"},
